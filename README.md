@@ -1,704 +1,196 @@
-
 # JalRakshak Resolve
 
-### Understand. Coordinate. Recover.
+**Understand. Coordinate. Recover.**
 
-**Voice-first agentic maintenance and decision-integrity platform for rural water infrastructure.**
+Voice-first, agentic maintenance and decision-integrity platform for rural water infrastructure.
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=flat-square&logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=flat-square&logo=react&logoColor=black)
-![Gemini](https://img.shields.io/badge/Google-Gemini-4285F4?style=flat-square&logo=google&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/Integrated_Tests-51_Passed-2E7D32?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=flat-square)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-23483D?style=flat-square)
 
----
+**Build with Google Gemini Hackathon | PS 02 — Voice-Driven Agentic Workflow Automation | Team The Hallucinators**
 
-## Overview
+## The problem
 
-JalRakshak Resolve is an AI-assisted operational platform designed to transform field maintenance reports into structured, evidence-grounded and human-authorized maintenance workflows.
+A pump-house operator must communicate faults, identify the right asset, consult technical guidance, coordinate spares and obtain approval. A misheard or corrected equipment identifier can invalidate actions that have already been taken. Updating a conversation alone cannot undo an incorrect operational commitment.
 
-Built for distributed water infrastructure, the platform combines multilingual interaction, specialist intelligence, maintenance coordination and deterministic recovery mechanisms.
+JalRakshak Resolve connects field reports to controlled maintenance workflows and treats corrections as operational recovery transactions. AI proposes; deterministic services validate and execute; humans authorize.
 
-Its defining innovation is **correction-aware decision integrity** — ensuring that operational commitments remain consistent when the information behind those commitments changes.
+## Flagship workflow: correction as a transaction
 
-> What happens when an AI agent has already acted on information that is subsequently corrected?
-
-JalRakshak Resolve addresses this challenge by connecting conversational intelligence with version-aware approvals, transaction reconciliation, compensation and controlled re-planning.
-
-**AI proposes. Deterministic services validate and execute. Humans remain in control.**
-
----
-
-## Competition
-
-| Particular | Details |
-|---|---|
-| Competition | Build with Google Gemini Hackathon |
-| Challenge | PS 02 — Voice-Driven Agentic Workflow Automation |
-| Project | JalRakshak Resolve |
-| Team | The Hallucinators |
-| Developer | Shrinivas Santosh Hunnur |
-| Domain | Water Infrastructure Operations & Maintenance |
-| Stage | Shortlisted — Prototype Development |
-
----
-
-## The Problem
-
-Water infrastructure maintenance teams frequently operate in environments characterized by fragmented information, language barriers, noisy machinery and time-sensitive operational decisions.
-
-A single pump failure can involve equipment identification, technical diagnosis, inventory verification, spare-part reservations, maintenance assignments and supervisor authorization.
-
-An incorrect equipment identifier or a correction arriving after an operational action has already been committed can lead to:
-
-- Incorrect spare-part reservations.
-- Duplicate operational commitments.
-- Invalid maintenance assignments.
-- Stale approvals.
-- Inconsistent operational records.
-- Unnecessary coordination and rework.
-
-Conventional conversational automation may correct the dialogue without addressing the downstream consequences.
-
-JalRakshak Resolve treats such corrections as controlled operational transactions.
-
----
-
-## Core Innovation
-
-### Correction as a Transaction
-
-An operator reports:
-
-> "Pump 2 baar-baar trip ho raha hai, vibration bahut high hai."
-
-The system validates the equipment identity, prepares a maintenance proposal and obtains human authorization before creating a simulated spare-part reservation.
-
-The operator subsequently clarifies:
-
-> "Pump 2 nahi, Pump 3 hai."
-
-Instead of simply updating the conversation, JalRakshak Resolve:
-
-1. Validates the corrected asset identity.
-2. Updates the incident version.
-3. Identifies affected operational commitments.
-4. Invalidates incompatible previous approvals.
-5. Compensates the incorrect local reservation.
-6. Verifies the resulting operational state.
-7. Prepares a corrected maintenance proposal.
-8. Requires fresh authorization.
-9. Preserves the complete decision history.
+1. An operator reports repeated tripping and high vibration in Pump P-02.
+2. The application validates the asset and prepares a spare-part proposal.
+3. A supervisor approves a local simulated inventory reservation.
+4. The operator corrects the equipment: “Pump 2 nahi, Pump 3 hai.”
+5. The workflow compensates the incorrect reservation, updates the incident version and invalidates the old approval.
+6. A replacement proposal requires fresh authorization; the audit history records the changes.
 
 ```mermaid
-flowchart TD
-    A[Field Incident Report] --> B[Asset Validation]
-    B --> C[Maintenance Proposal]
-    C --> D[Human Approval]
-    D --> E[Authorized Reservation]
-    E --> F{Information Corrected?}
-    F -->|No| G[Continue Maintenance]
-    F -->|Yes| H[Identify Affected Commitments]
-    H --> I[Invalidate Stale Approval]
-    I --> J[Reconcile and Compensate]
-    J --> K[Verify Operational Outcome]
-    K --> L[Prepare Revised Proposal]
-    L --> M[Fresh Authorization]
-    M --> N[Replacement Action]
-    N --> O[Operational Audit History]
-    G --> O
+flowchart LR
+    A[Report] --> B[Validate asset]
+    B --> C[Proposal]
+    C --> D[Human approval]
+    D --> E[Local reservation]
+    E --> F[Correction]
+    F --> G[Compensate and verify]
+    G --> H[Fresh proposal and approval]
 ```
 
-The integrated prototype demonstrates this workflow using simulated equipment and local inventory transactions.
+The integrated prototype uses fictional operational data and a local inventory simulation. It never actuates physical pumps or dispatches real maintenance workers.
 
----
+## Implementation status
 
-## Product Capabilities
-
-| Module | Capabilities |
+| Capability | Current status |
 |---|---|
-| Incident Management | Structured reporting, asset identification, incident versioning and correction |
-| Operational Workflows | Maintenance proposals, human approvals, reservations and local compensation |
-| Corrective Maintenance | Work orders, technician coordination, repair evidence and verification |
-| Preventive Maintenance | Recurring schedules, assignments, visits and handovers |
-| Knowledge Intelligence | Document ingestion, local retrieval, source-linked evidence and diagnostic assistance |
-| Specialist Intelligence | Local specialist analysis and optional Gemini-powered reasoning |
-| Conversational AI | Experimental Gemini Live bidirectional audio integration |
-| Field Operations | Responsive interface, multilingual text interpretation, QR tools and local drafts |
-| Asset Monitoring | Sensor records, descriptive trends and heuristic anomaly indicators |
-| Governance | Role-based permissions, secure authentication, CSRF protection and audit history |
+| Incidents, asset registry, approvals, local reservations and recovery | Implemented; local automated tests |
+| Corrective and preventive maintenance, evidence and handovers | Local baseline implemented and tested |
+| Evidence-linked diagnosis and document retrieval | Local lexical retrieval and deterministic analysis |
+| Hindi/Hinglish/Marathi text interpretation, responsive UI, QR and draft tools | Partial local field capabilities |
+| Gemini reasoning and four specialist calls | Implemented in code; live provider verification pending |
+| Gemini Live bidirectional audio bridge | Experimental; live audio verification pending |
+| Full agent orchestration, semantic RAG, encrypted offline sync, tenant isolation and predictive models | Advanced roadmap; incomplete |
+| External-service safety recovery | Separate v3.1 reference; full integrated parity pending |
 
----
+## Agentic architecture
 
-## Multi-Agent Intelligence
-
-JalRakshak Resolve follows a specialist-oriented intelligence architecture in which distinct reasoning responsibilities are assigned to dedicated components.
-
-| Agent | Responsibility |
-|---|---|
-| Voice Orchestrator | Conversational context, intent interpretation and specialist coordination |
-| Diagnosis Agent | Equipment symptoms, possible causes and diagnostic uncertainty |
-| Evidence Agent | Technical manuals, maintenance records, retrieval and source validation |
-| Planning Agent | Maintenance recommendations, spare compatibility and operational dependencies |
-| Recovery Agent | Correction analysis, affected commitments, compensation and re-planning |
-
-### Target Agentic Architecture
+The target intelligence layer coordinates four specialists through a voice orchestrator. Diagnosis interprets symptoms, evidence retrieves sources, planning evaluates maintenance options and recovery analyzes the effect of corrections.
 
 ```mermaid
 flowchart TD
-    U[Field Operator] --> V[Gemini Live]
-    V --> O[Voice Orchestrator]
-
-    O --> D[Diagnosis Agent]
-    O --> E[Evidence Agent]
-    O --> P[Planning Agent]
-    O --> R[Recovery Agent]
-
-    K[Technical Knowledge] --> E
-    A[Asset and Sensor Data] --> D
-
-    D --> S[Structured Decision Synthesis]
+    U[Field operator] --> V[Gemini Live voice]
+    V --> O[Target voice orchestrator]
+    O --> D[Diagnosis specialist]
+    O --> E[Evidence specialist]
+    O --> P[Planning specialist]
+    O --> R[Recovery specialist]
+    D --> S[Decision synthesis]
     E --> S
     P --> S
     R --> S
-
-    S --> H[Human Authorization]
-    H --> W[Decision-Integrity Engine]
-
-    W --> I[Inventory]
-    W --> M[Maintenance Operations]
-    W --> T[Audit and Recovery History]
-
-    T --> O
+    S --> H[Human authorization]
+    H --> W[Deterministic workflow engine]
+    W --> I[Local inventory and maintenance]
+    W --> A[Audit history]
 ```
 
-The repository contains four separately callable Gemini specialist implementations and deterministic local specialist analysis.
+This is the target integrated design. The current backend contains four separate, sequential Gemini specialist calls with source-ID filtering and consent checks, plus deterministic local analyses. Dynamic ADK orchestration and a fully connected voice-to-action workflow remain development requirements.
 
-Full orchestration, dynamic delegation, shared agent context, disagreement resolution and comparative evaluation remain part of the advanced integration scope.
+## Decision integrity
 
-The architecture intentionally prevents AI-generated recommendations from directly committing operational changes.
+- Asset identity validation, role-based authorization and version-bound approvals.
+- Idempotency and local reservation consistency safeguards.
+- Local compensation on asset correction and simulated uncertain-operation handling.
+- Durable audit history. An AI statement is not proof of successful execution.
 
----
+The original v3.1 reference preserves independent HTTP recovery scenarios involving delayed responses, reconciliation and concurrent operations. Its separate test results do not establish parity in the current integrated application. See [Architecture and safety](docs/SAFETY_AND_ARCHITECTURE.md) and [Reconciliation and parity](docs/RECONCILIATION_AND_PARITY.md).
 
-## Decision-Integrity Engine
+## Technology and repository layout
 
-Operational execution is governed by deterministic services rather than unrestricted model-generated instructions.
-
-| Safety Mechanism | Purpose |
-|---|---|
-| Asset Validation | Prevent actions targeting invalid equipment |
-| Human Authorization | Prevent unauthorized operational commitments |
-| Incident Versioning | Track changes in operational context |
-| Atomic Version Guards | Reject stale state-changing operations |
-| Idempotency | Prevent duplicate commitments |
-| Approval Binding | Associate authorization with a specific decision |
-| Reconciliation | Determine uncertain operational outcomes |
-| Compensation | Reverse affected commitments safely |
-| Durable Audit | Preserve traceable decisions and outcomes |
-
-### Operational Outcome States
-
-| State | Meaning |
-|---|---|
-| CANCELLED | Operation safely cancelled |
-| UNCONFIRMED | External outcome remains uncertain |
-| COMMITTED | Operation successfully committed |
-| COMPENSATED | Previous commitment reversed and verified |
-| ESCALATED | Unresolved outcome requires intervention |
-
-A timeout is not proof of failure.
-
-A model response is not proof of execution.
-
-Compensation requires verification rather than conversational confirmation.
-
-The original v3.1 reference engine is preserved separately for advanced external-service reconciliation, concurrency and fault-recovery testing. Full integration of that engine into the main runtime remains an explicit acceptance requirement.
-
----
-
-## Google Gemini Integration
-
-Google Gemini provides the intended conversational and specialist reasoning capabilities.
-
-| Technology | Application |
-|---|---|
-| Gemini Reasoning | Structured diagnosis and maintenance recommendations |
-| Gemini Live API | Native audio interaction and conversational corrections |
-| Google Gen AI SDK | Backend model communication |
-| Gemini Specialists | Diagnosis, evidence, planning and recovery analysis |
-| Google Cloud / Vertex AI | Cloud authentication and model access |
-| Google ADK | Advanced agent orchestration roadmap |
-| Embedding Models | Semantic retrieval roadmap |
-
-The backend supports optional Google Cloud authentication and Gemini Developer API configuration.
-
-Live cloud connectivity, actual voice performance and complete agent orchestration require account-level validation.
-
----
-
-## Technology Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | React, Vite, JavaScript, CSS |
-| Backend | Python 3.12, FastAPI |
-| Database | SQLite |
-| Authentication | Argon2, server-managed sessions |
-| AI | Google Gen AI SDK, Gemini |
-| Conversational Intelligence | Gemini Live API |
-| Knowledge Processing | PDF extraction and local retrieval |
-| Testing | pytest, HTTP fault simulation, regression testing |
-| Version Control | Git, GitHub |
-
----
-
-## Repository Structure
+React / Vite · Python 3.12 / FastAPI · SQLite · Argon2 · Google Gen AI SDK · pytest
 
 ```text
-JalRakshak-Resolve/
-│
-├── backend/
-│   ├── app/
-│   │   ├── agents.py
-│   │   ├── auth.py
-│   │   ├── config.py
-│   │   ├── db.py
-│   │   ├── intake.py
-│   │   ├── intelligence.py
-│   │   ├── main.py
-│   │   ├── maintenance.py
-│   │   ├── multiagent.py
-│   │   ├── voice.py
-│   │   └── workflow.py
-│   ├── scripts/
-│   ├── tests/
-│   ├── .env.example
-│   ├── requirements.txt
-│   ├── requirements-gemini.txt
-│   └── requirements-validation.txt
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── lib/
-│   │   ├── App.jsx
-│   │   ├── Root.jsx
-│   │   ├── identity.css
-│   │   └── styles.css
-│   ├── package.json
-│   ├── package-lock.json
-│   └── vite.config.js
-│
-├── docs/
-│
-├── validation/
-│   └── v3_1_original/
-│
-├── .gitignore
-├── LICENSE
-└── README.md
+backend/                     API, workflow, AI integrations and tests
+frontend/                    React Field Dossier application
+  src/components/           Incident, evidence, voice and maintenance views
+docs/                        Architecture, evaluation and setup documentation
+validation/v3_1_original/    Independent safety reference and tests
+.gitignore                   Excluded runtime data and credentials
+LICENSE                      MIT license
+README.md                    Project overview and quick start
 ```
 
-The repository separates the integrated operational application from the original safety-reference implementation.
+## Getting started (Windows CMD)
 
----
+Prerequisites: Python 3.12, a Node.js LTS release compatible with the locked Vite version, npm and Git. Google credentials are not needed for local deterministic workflows.
 
-## Getting Started
-
-### Prerequisites
-
-- Python 3.12
-- Compatible Node.js 22 LTS or newer supported LTS
-- npm
-- Git
-- Chrome or Microsoft Edge
-
-The following instructions use Windows Command Prompt.
-
-Google credentials are not required to run the deterministic local workflows.
-
-### 1. Clone the Repository
-
-```bash
+```bat
 git clone https://github.com/shrinivashunnur08/JalRakshak-Resolve.git
 cd JalRakshak-Resolve
-```
-
-### 2. Configure the Backend
-
-```cmd
 cd backend
-
 py -3.12 -m venv .venv
-
-.venv\Scripts\python.exe -m pip install --upgrade pip
-
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-
-.venv\Scripts\python.exe -m pip install -r requirements-validation.txt
-
+.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-validation.txt
 .venv\Scripts\python.exe -m pip check
-```
-
-### 3. Initialize the Database
-
-From the backend directory:
-
-```cmd
 .venv\Scripts\python.exe scripts\check_schema.py
 ```
 
-The database is initialized locally with fictional equipment and operational data.
+Create private application accounts (passwords of at least 12 characters):
 
-### 4. Create Application Accounts
-
-```cmd
+```bat
 .venv\Scripts\python.exe scripts\create_user.py --username admin01 --role admin
-
 .venv\Scripts\python.exe scripts\create_user.py --username supervisor01 --role supervisor
-
 .venv\Scripts\python.exe scripts\create_user.py --username operator01 --role operator
-
 .venv\Scripts\python.exe scripts\create_user.py --username technician01 --role technician
 ```
 
-Provide a private password when prompted. Passwords must contain at least 12 characters.
+Start the backend from `backend/`:
 
-### 5. Start the Backend
-
-From the backend directory:
-
-```cmd
+```bat
 .venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Keep this terminal running.
+Open a second CMD window in the repository root:
 
-### 6. Configure and Start the Frontend
-
-Open a second terminal from the repository root:
-
-```cmd
+```bat
 cd frontend
 npm ci
 npm run dev
 ```
 
-### Application Access
+Open the [local application](http://127.0.0.1:5173), [health endpoint](http://127.0.0.1:8000/api/health) or [API documentation](http://127.0.0.1:8000/docs).
 
-| Service | Address |
-|---|---|
-| Web Application | http://127.0.0.1:5173 |
-| Backend | http://127.0.0.1:8000 |
-| API Documentation | http://127.0.0.1:8000/docs |
-| Health Check | http://127.0.0.1:8000/api/health |
+## Testing
 
-Sign in using one of the accounts created during setup.
+From the repository root, in another terminal:
 
----
-
-## AI Configuration
-
-Gemini integration is optional for local deterministic workflows.
-
-### Install AI Dependencies
-
-From the backend directory:
-
-```cmd
-.venv\Scripts\python.exe -m pip install -r requirements-gemini.txt
+```bat
+cd backend
+.venv\Scripts\python.exe -m pytest tests -q
+.venv\Scripts\python.exe scripts\check_schema.py
+cd ..\validation\v3_1_original
+..\..\backend\.venv\Scripts\python.exe -m pytest tests -q
+cd ..\..\frontend
+npm run build
 ```
 
-### Environment Configuration
+Recorded baseline: 51 integrated backend tests passed; SQLite schema checks passed; the independent reference suite recorded 82 passes and one skip in the original build environment. Frontend production build, latest Windows reference rerun, and live AI evaluation require recorded results. An earlier Windows run exposed an HTTP-client mismatch; backend dependencies are pinned to the compatible FastAPI/Starlette/HTTPX combination. See the [43 manual acceptance scenarios](docs/COMPLETE_WINDOWS_TEST_MATRIX.md).
 
-Create an environment file if one does not already exist:
+## Google Gemini configuration
 
-```cmd
+Install the optional Google SDK from the backend directory:
+
+```bat
+.venv\Scripts\python.exe -m pip install -r requirements-gemini.txt
 if not exist .env copy .env.example .env
 notepad .env
 ```
 
-### Google Cloud Authentication
+Use the [Google AI configuration guide](docs/GOOGLE_CLOUD_CREDITS.md) to select the provider, authenticate, select currently supported model IDs and check billing. Do not run billable requests without authorization. The text connectivity command is ` .venv\Scripts\python.exe scripts\verify_gemini.py `; Live audio and specialist evaluation are separate checks. No credentials belong in source control.
 
-Configure a dedicated Google Cloud project with appropriate permissions and billing arrangements.
+## Operational value
 
-```cmd
-gcloud init
-
-gcloud config set project YOUR_PROJECT_ID
-
-gcloud auth application-default login
-
-gcloud services enable aiplatform.googleapis.com
-```
-
-Configure the backend environment:
-
-```env
-JR_GEMINI_PROVIDER=vertex
-GOOGLE_CLOUD_PROJECT=your-project-id
-GOOGLE_CLOUD_LOCATION=your-supported-region
-GEMINI_MODEL=your-supported-text-model
-GEMINI_LIVE_MODEL=your-supported-live-model
-JR_COOKIE_SECURE=false
-```
-
-The cookie configuration above is intended only for local HTTP development.
-
-### Alternative Gemini Developer API
-
-Where supported, the application can also use Gemini Developer API credentials.
-
-```env
-JR_GEMINI_PROVIDER=developer
-GEMINI_API_KEY=your-private-api-key
-GEMINI_MODEL=your-supported-text-model
-GEMINI_LIVE_MODEL=your-supported-live-model
-```
-
-Model identifiers must be selected according to current Google documentation and verified account availability.
-
-Google Cloud promotional credits should not be assumed to cover separately billed Developer API usage.
-
-### Verify Connectivity
-
-```cmd
-.venv\Scripts\python.exe scripts\verify_gemini.py
-```
-
-After successful verification, restart the backend and independently test the Gemini Live interface.
-
-Never commit API keys, credentials, promotional coupons or private environment files.
-
-See [Google Cloud Configuration](docs/GOOGLE_CLOUD_CREDITS.md) for additional guidance.
-
----
-
-## Demonstration Workflow
-
-The flagship demonstration illustrates correction-aware operational recovery.
-
-| Stage | Action |
-|---|---|
-| Understand | Report repeated tripping and high vibration in Pump P-02 |
-| Validate | Confirm the equipment using registered asset information |
-| Coordinate | Prepare a compatible spare-part proposal |
-| Authorize | Obtain supervisor approval |
-| Commit | Create the simulated inventory reservation |
-| Correct | Change the affected equipment to Pump P-03 |
-| Recover | Compensate the incorrect reservation and invalidate stale approval |
-| Re-plan | Prepare a replacement proposal |
-| Verify | Review authorization requirements and operational audit history |
-
----
-
-## Testing and Engineering Assurance
-
-### Integrated Backend Tests
-
-From the repository root:
-
-```cmd
-cd backend
-.venv\Scripts\python.exe -m pytest tests -q
-.venv\Scripts\python.exe scripts\check_schema.py
-```
-
-### Original Safety Reference Tests
-
-From the repository root:
-
-```cmd
-cd validation\v3_1_original
-..\..\backend\.venv\Scripts\python.exe -m pytest tests -q
-```
-
-### Frontend Production Build
-
-From the repository root:
-
-```cmd
-cd frontend
-npm run build
-```
-
-### Recorded Verification
-
-| Component | Recorded Status |
-|---|---|
-| Integrated Backend | 51 automated tests passed |
-| SQLite Schema | Integrity checks passed |
-| Original v3.1 Reference | 82 passed, 1 skipped in original build environment |
-| JavaScript / JSX | Syntax checks passed |
-| Manual Acceptance | 43 documented scenarios |
-| Frontend Production Build | Final acceptance confirmation required |
-| Gemini Text and Live Audio | Live validation pending |
-| Integrated External Recovery | Full reference parity pending |
-
-The integrated application and original safety-reference suite are independently tested components.
-
-Reference test results must not be interpreted as proof of complete runtime integration.
-
-### Reliability Coverage
-
-- Version-bound authorization.
-- Duplicate-operation prevention.
-- Correction after reservation.
-- Local compensation.
-- Unknown-operation handling.
-- Stale approval rejection.
-- External response-loss scenarios in the reference engine.
-- Concurrency and reconciliation testing.
-- Authentication and permission enforcement.
-- Independent maintenance verification.
-
----
-
-## Evaluation Framework
-
-The project prioritizes measurable engineering outcomes over demonstration-only claims.
-
-| Metric | Objective |
-|---|---|
-| Asset Identification | Correct equipment recognition |
-| Voice Latency | Responsive spoken interaction |
-| Multilingual Accuracy | English and Indic-language understanding |
-| Noise Robustness | Recognition under controlled background noise |
-| Recovery Reliability | Correct compensation and reconciliation |
-| Authorization Integrity | Rejection of stale or unauthorized actions |
-| Citation Accuracy | Evidence-grounded reasoning |
-| Agent Effectiveness | Single-agent versus specialist comparison |
-| Operational Cost | Practical workflow economics |
-
-Performance targets are distinguished from actual measured results.
-
----
-
-## Business and Operational Impact
-
-### Intended Users
-
-- Rural pump-house operators.
-- Maintenance technicians.
-- Field supervisors.
-- Water-supply operations teams.
-- Infrastructure maintenance contractors.
-
-### Potential Customers
-
-- Water-supply O&M contractors.
-- Water utility organizations.
-- Municipal maintenance departments.
-- Distributed infrastructure service providers.
-
-### Value Proposition
-
-JalRakshak Resolve aims to improve:
-
-- Maintenance coordination.
-- Multilingual operational accessibility.
-- Decision and approval integrity.
-- Technical knowledge accessibility.
-- Recovery from incorrect operational information.
-- Maintenance traceability.
-- Accountability across operational workflows.
-
-Commercial impact, cost savings and field-level improvements require pilot validation and measurable operational evidence.
-
----
-
-## Product Design
-
-The platform follows the **Field Dossier** design language.
-
-The interface emphasizes mineral-green navigation, warm stone workspaces, restrained copper accents, professional typography and structured operational information.
-
-The design prioritizes:
-
-- Clear incident documentation.
-- Controlled decision surfaces.
-- Relevant maintenance information.
-- Meaningful operational history.
-- Responsive field workflows.
-- Minimal visual distraction.
-
-Technical intelligence supports the workflow rather than dominating the interface.
-
----
-
-## Development Roadmap
-
-| Milestone | Development Scope |
-|---|---|
-| v3.1 | Decision integrity, authorization and transaction recovery |
-| v3.2 | Gemini Live, evidence-grounded reasoning and controlled AI tools |
-| v4.0 | Corrective and preventive maintenance operations |
-| v4.5 | Mobile workflows, multilingual interaction, QR and offline capabilities |
-| v5.0 | Multi-site enterprise operations and external integrations |
-| v6.0 | Multi-agent orchestration, semantic retrieval and predictive intelligence |
-
-The cumulative roadmap consists of 15 engineering chunks.
-
-See the implementation acceptance matrix for the distinction between implemented, partially implemented and pending capabilities.
-
----
-
-## Responsible AI and Safety
-
-JalRakshak Resolve is designed around human-controlled AI assistance.
-
-- AI recommendations require deterministic validation.
-- Sensitive operational commitments require authorization.
-- Corrected information invalidates incompatible approvals.
-- Uncertain operational outcomes require reconciliation.
-- Compensation requires verification.
-- Evidence and uncertainty must remain visible.
-- Credentials and private operational information must remain protected.
-
-The prototype does not directly control physical pumps.
-
-All bundled operational data is simulated. The application is not certified for autonomous operation of critical infrastructure.
-
----
+Initial users are field operators, technicians and supervisors. The initial buyer hypothesis is a water-supply O&M contractor or utility maintenance organization. The proposed value is fewer avoidable coordination errors and incorrect commitments, better access to maintenance knowledge and improved traceability. Actual savings and field usability require pilot evidence.
 
 ## Documentation
 
-| Document | Description |
+| Document | Purpose |
 |---|---|
-| [API Reference](docs/API_REFERENCE.md) | Backend interfaces |
-| [Architecture and Safety](docs/SAFETY_AND_ARCHITECTURE.md) | Decision-integrity architecture |
-| [Acceptance Matrix](docs/FINAL_ACCEPTANCE_MATRIX.md) | Implementation and verification status |
-| [Development Roadmap](docs/LOCKED_ROADMAP_V31_TO_V60_15_CHUNKS.md) | Cumulative engineering scope |
-| [Reconciliation and Parity](docs/RECONCILIATION_AND_PARITY.md) | Safety-engine integration requirements |
-| [Testing Guide](docs/COMPLETE_WINDOWS_TEST_MATRIX.md) | Manual and automated acceptance tests |
-| [Google Cloud Guide](docs/GOOGLE_CLOUD_CREDITS.md) | AI configuration and authentication |
-| [Demonstration and Evaluation](docs/JURY_DEMO_AND_MEASUREMENT.md) | Prototype evaluation methodology |
-| [Original Safety Reference](validation/v3_1_original/) | Independent v3.1 implementation |
+| [API reference](docs/API_REFERENCE.md) | Backend endpoints |
+| [Architecture and safety](docs/SAFETY_AND_ARCHITECTURE.md) | Safety design |
+| [Roadmap](docs/LOCKED_ROADMAP_V31_TO_V60_15_CHUNKS.md) | Locked cumulative scope |
+| [Acceptance matrix](docs/FINAL_ACCEPTANCE_MATRIX.md) | Implemented and pending capabilities |
+| [Reconciliation and parity](docs/RECONCILIATION_AND_PARITY.md) | Reference engine integration |
+| [Manual and automated testing](docs/COMPLETE_WINDOWS_TEST_MATRIX.md) | Acceptance scenarios |
+| [Google AI setup](docs/GOOGLE_CLOUD_CREDITS.md) | Model and credential configuration |
+| [Demo and measurement](docs/JURY_DEMO_AND_MEASUREMENT.md) | Evaluation procedure |
+| [Measurement log](docs/MEASUREMENT_LOG.csv) | Record actual results |
 
----
+## Responsible use
 
-## License
+The prototype is not certified for real water infrastructure operations. Real deployment requires authorization, security, field validation and full integration testing. No production reliability, prediction accuracy or commercial savings are claimed without evidence.
 
-Distributed under the [MIT License](LICENSE).
+## License and developer
 
-Third-party dependencies and external technical documents remain subject to their respective licenses.
+[MIT License](LICENSE). Third-party dependencies and documents retain their own licenses.
 
----
-
-## Developer
-
-**Shrinivas Santosh Hunnur**
-
-Team The Hallucinators  
-Build with Google Gemini Hackathon
-
-[GitHub Profile](https://github.com/shrinivashunnur08)
-
----
-
-### JalRakshak Resolve
-
-**Understand the incident. Coordinate the response. Recover when decisions change.**
+Shrinivas Santosh Hunnur · Team The Hallucinators

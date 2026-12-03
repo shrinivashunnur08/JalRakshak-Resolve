@@ -1,127 +1,76 @@
-# Hack2Skill Build with Google Gemini — $100 credit and model setup
+# Google AI configuration
 
-## Exact situation documented by your attached approval PDF (26 November 2026)
+The local prototype works without Google credentials. Optional text reasoning, four separate Gemini specialist calls and the experimental Live audio bridge require supported model access. Complete agent orchestration is a separate engineering task.
 
-- **JalRakshak Resolve was shortlisted** to the prototype-development stage.
-- Organizers offered a unique **$100 Google Cloud promotional credit** code.
-- The one-use redemption hyperlink and code are in YOUR ORIGINAL EMAIL/PDF. **Never commit, upload publicly or paste it into source/.env/screenshots.** It is intentionally NOT included in this ZIP.
-- If you are a new Cloud user, the email says creating a Cloud billing account and adding a supported payment method may be required. Only one hackathon coupon per billing account; the link can be redeemed once.
-- Organizers explicitly warn that costs exceeding the allocated credit OR outside its coverage are the participant's responsibility. Promotional credit eligibility and expiry must be checked after redemption.
-- Credit is intended only for this approved hackathon prototype and submission, not unrelated projects.
+## Billing and credentials
 
-## A. Redeem safely (manual action only; ChatGPT can't access your billing account)
+- For promotional Cloud credits, redeem through the private official redemption route, then verify credit balance, eligible SKUs and expiration in [Cloud Billing](https://console.cloud.google.com/billing).
+- Link the dedicated project to the credited billing account. Read payment terms; do not authorize a payment if personal spending is not acceptable. Credits and payment authorization are different things.
+- [Budget alerts](https://cloud.google.com/billing/docs/how-to/budgets) do not generally stop expenditure. Verify coverage before requests and monitor reports. Stop resources manually when necessary.
+- The Gemini Developer API has separate billing and quota conditions. Do not assume Cloud promotional credit covers it.
+- Never commit a coupon, API key, ADC credential file, private database or real operational data.
 
-1. Open the **original email** titled *Your Build with Google Gemini idea is approved: here's your $100 Google Cloud credit*; follow its private redemption link. Avoid copying it into chat or files.
-2. Sign into the Google account you want to use for the prototype. Confirm identity and that you are in the correct Google Cloud account.
-3. Create/select a **billing account**; add required verification/payment information as prompted by Google. Read the terms before accepting.
-4. Complete redemption. Then go to **Google Cloud Console → Billing → Credits**; verify promotional balance, applicable service/ SKU scope, expiry and billing-account ID. If it doesn't appear, contact Cloud Billing Support.
-5. Create a dedicated project, e.g. `jalrakshak-prototype`, and link that exact project to the credited billing account.
-6. Create **budgets and alerts**: suggested warnings at $10/$25/$50/$75/$90 of cumulative use. Budgets generally notify; they do not universally block spending. Stop/remove resources manually when needed. If your account offers spend caps, configure them separately and verify behavior.
-7. Never assume the $100 coupon also covers separately billed **Google AI Studio / Gemini Developer API** keys. This package defaults to the **Vertex AI Google Cloud project** route and checks your billing setup; actual SKU eligibility is determined by your Billing → Credits page.
+## Local SDK installation
 
-Official references (verify current details):
-- https://docs.cloud.google.com/billing/docs/how-to/budgets
-- https://docs.cloud.google.com/billing/docs/how-to/resolve-issues
-- https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/get-started-sdk
-- https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session
-- https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/send-audio-video-streams
+Run from `backend/` after completing README setup:
 
-## B. Vertex AI: preferred Google Cloud credits route
+```bat
+.venv\Scripts\python.exe -m pip install -r requirements-gemini.txt
+if not exist .env copy .env.example .env
+notepad .env
+```
 
-**Manual step 1:** Open the Google Cloud Console. Create/select your dedicated project, check it is linked to the credited billing account, and enable the **Vertex AI / Agent Platform API** (`aiplatform.googleapis.com`) through *APIs & Services → Library*. Verify Gemini model availability for your chosen region.
+## Option A: Google Cloud (Vertex AI route)
 
-**Manual step 2:** Install Google Cloud CLI for Windows:
-https://cloud.google.com/sdk/docs/install
-
-In **new CMD** (replace your actual project ID):
+Install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install). Select the dedicated, authorized project and enable AI access:
 
 ```bat
 gcloud init
-gcloud config set project YOUR_GCP_PROJECT_ID
+gcloud config set project YOUR_PROJECT_ID
 gcloud auth application-default login
+gcloud auth application-default set-quota-project YOUR_PROJECT_ID
 gcloud services enable aiplatform.googleapis.com
 ```
 
-The `gcloud auth application-default login` step creates local developer credentials outside the source repository. Do not email those tokens or upload them in the ZIP.
+Set the following in the private `backend/.env` file. Replace all placeholders with model IDs and regions available to the project; check both text and native-audio support separately.
 
-**Manual step 3:** Open `backend\.env.example` and copy it to `backend\.env` (right-click → Copy/Paste in Explorer, rename to `.env`); edit these values:
-
-```text
+```dotenv
 JR_GEMINI_PROVIDER=vertex
-GOOGLE_CLOUD_PROJECT=YOUR_GCP_PROJECT_ID
-GOOGLE_CLOUD_LOCATION=us-central1
-GEMINI_MODEL=gemini-2.5-flash
-GEMINI_LIVE_MODEL=gemini-live-2.5-flash-native-audio
+GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
+GOOGLE_CLOUD_LOCATION=YOUR_SUPPORTED_REGION
+GEMINI_MODEL=YOUR_SUPPORTED_TEXT_MODEL
+GEMINI_LIVE_MODEL=YOUR_SUPPORTED_LIVE_MODEL
 JR_COOKIE_SECURE=false
 ```
 
-**Choose a region/model actually available to your project.** Model IDs and launch regions change. The defaults are examples, not guarantees of account entitlement. Never use the promotion code as a Gemini API key.
+The cookie setting is for localhost HTTP only. ADC is stored outside the repository; do not upload it or create unnecessary service-account keys.
 
-**Manual step 4:** Only after confirming credit scope and quotas, install optional SDK:
+## Option B: Gemini Developer API
 
-```bat
-cd /d F:\JalRakshak_Resolve_Master\backend
-.venv\Scripts\python.exe -m pip install -r requirements-gemini.txt
-```
+If eligible free-tier access is available, obtain a key from [Google AI Studio](https://aistudio.google.com/apikey). Do not activate paid billing if no personal expenditure is permitted. Verify model availability and quotas first.
 
-**Manual step 5:** Restart backend. Test a small, chargeable text request:
-
-```bat
-.venv\Scripts\python.exe scripts\verify_gemini.py
-```
-
-- `PASS` verifies ONE real text request to Gemini through configured provider. It does **not** verify Live microphone/audio.
-- `FAIL` means no authenticated response was confirmed; check IAM, region, quota, billing, model, connection and SDK.
-- Do not silently fall back to fabricated demo output.
-
-**Manual step 6:** Log into the UI, open **Evidence review → Gemini critique**, select a fictional incident, tick consent, request critique. If it fails, capture the terminal traceback without sharing secrets.
-
-**Manual step 7:** Open **Gemini Live**, tick consent, connect, grant browser microphone permission, and test English/Hindi/Hinglish report with interruptions. Google docs specify PCM16 mono input at 16 kHz and output at 24 kHz; this package implements that transport. **It is not yet live-validated on your account.** Live sessions have duration, network and possible model availability constraints. Model audio may not include supported transcription; evaluate manually.
-
-## C. Alternative: developer API key for private experiments
-
-If Vertex AI is not accessible and you explicitly want to use a separate Google AI Studio Gemini API key, set:
-
-```text
+```dotenv
 JR_GEMINI_PROVIDER=developer
-GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-GEMINI_MODEL=gemini-2.5-flash
-GEMINI_LIVE_MODEL=MODEL_AVAILABLE_TO_YOUR_ACCOUNT
+GEMINI_API_KEY=YOUR_PRIVATE_KEY
+GEMINI_MODEL=YOUR_SUPPORTED_TEXT_MODEL
+GEMINI_LIVE_MODEL=YOUR_SUPPORTED_LIVE_MODEL
+JR_COOKIE_SECURE=false
 ```
 
-Do not assume Developer API usage is covered by the hackathon promotional Cloud coupon. Verify billing separately. Keys go in `backend/.env` only, **never** in React/Vite `VITE_` variables, browser storage, Git, your pitch deck or a public demo.
+Keep the key on the backend only. Developer API access is not itself proof of Gemini Enterprise integration; confirm competition requirements independently.
 
-## D. What to spend credits on first
+## Verification sequence
 
-Recommended order (no price predictions or made-up spend guarantees):
-1. Small Vertex Gemini text calls for grounded critique, source-reference filtering and cost/latency metrics.
-2. Short Live voice sessions, controlling length and number, varied English/Hinglish/Hindi samples, recorded with consent.
-3. More adversarial fault-injection experiments after local workflow passes; these mostly use free local computation.
-4. Protected cloud staging only after designing **durable managed database storage** and per-project IAM. Cloud Run's writable filesystem is ephemeral; don't copy production SQLite there.
-5. Keep an unspent buffer for final live demo and retests.
+1. Check current model documentation: [Google Cloud AI models](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models) and [Gemini API models](https://ai.google.dev/gemini-api/docs/models).
+2. With authorized access and verified billing/quotas, run from `backend/`:
 
-**Costs:** No cloud charges were made by ChatGPT. We cannot redeem the coupon, select a payment method, enable billing, accept IAM prompts or perform a real Gemini network test on your behalf here.
+   ```bat
+   .venv\Scripts\python.exe scripts\verify_gemini.py
+   ```
 
-## E. Proposed allocation of the $100 *credit* (NOT service prices or guaranteed eligibility)
+3. A PASS confirms one actual text request only. Record model, region and latency. Restart the backend after editing `.env`.
+4. In Evidence review, select a fictional incident, grant consent and test Gemini critique and four specialists. Record actual source identifiers, responses, limitations and latency. These calls are read-only.
+5. In Gemini Live, grant consent and microphone permission. Test bidirectional audio, English/Hindi/Hinglish/Marathi, interruption, identity read-back, noise and reconnect behavior. Do not equate a working audio session with verified operational integration.
+6. Check quotas and billing reports after short sessions. Stop if coverage or spending is uncertain.
 
-Use this only as an **internal planning cap** after verifying the credit scope, not as a promise of service prices. **Cloud Billing budgets are notifications, not a hard stop.**
-
-| Experiment | Planning allocation | What to measure |
-|---|---:|---|
-| Vertex Gemini text grounding and retrieval evaluation | $20 | source citation validity, factual correctness, model/region and cost |
-| Gemini Live English/Hindi/Hinglish/Marathi short sessions | $40 | audio latency, asset recognition, interruption and noisy conditions |
-| Specialist cross-check / agent comparisons | $15 | distinct model-call cost, agreement, validation and latency |
-| Protected cloud staging only after managed database/security prerequisites | $5 | service feasibility, log cost and IAM |
-| Unspent contingency for final demo and retesting | $20 | avoid exhausting credit before submission |
-| **Total** | **$100** | Rebalance based on real pricing and allowed SKUs |
-
-Start with short, manually triggered tests, not unattended loops. Check **Billing → Credits → Scope, expiry, remaining value** and **Billing → Reports** after calls; stop manually when approaching your own cap. The redemption email says you are responsible for charges not covered by the promotion or beyond its amount. If your Google account shows a different amount or coverage, that authoritative billing information overrides this example allocation.
-
-## F. Which API key goes where?
-
-- The **Hack2Skill coupon link**: redeem *only* in your Google Cloud Billing console. It is **not a Gemini API key** and does not belong in `.env`.
-- **Vertex AI/Cloud credits (recommended)**: do not paste a personal JSON key into project files. Run `gcloud auth application-default login` on your own laptop, then set `GOOGLE_CLOUD_PROJECT`/`GOOGLE_CLOUD_LOCATION` in **`backend/.env`**. Authentication is stored by Google CLI outside the repository.
-- **Developer API key** (alternative): make it at https://aistudio.google.com/apikey and insert *only* into `backend/.env` as `GEMINI_API_KEY`; set `JR_GEMINI_PROVIDER=developer`. This separate billing route is not guaranteed to consume Cloud promotional credit. Never use React `VITE_GEMINI_API_KEY`.
-- **Cloud staging later**: use dedicated service identity/Secret Manager under verified IAM. Do not upload local ADC credentials, service-account JSON or SQLite user DB.
-
-No key, coupon, billing account, cloud project, model entitlement, microphone session or bill was provisioned/charged by the assistant. Those require your direct authorization and live verification.
+For a public deployment, use a dedicated service identity and secure secret injection, HTTPS, access controls and durable storage. Never publish local ADC credentials or expose unbounded AI endpoints. No real pump control is authorized by this prototype.

@@ -1,13 +1,13 @@
-# JalRakshak Resolve — detailed Windows test matrix, newest fresh-drive package
+# JalRakshak Resolve — Windows acceptance test matrix
 
-**Test environment:** Use the extracted root such as `F:\JalRakshak_Resolve_Master`, not your old E: folder. Use Chrome/Edge, Python 3.12, Node LTS, two open CMD windows for servers and a third for tests. DO NOT use real customer/field data. All stock and pump operations below are a **local simulation**.
+**Test environment:** Use the root of the cloned repository after completing [Getting started](../README.md#getting-started-windows-cmd). Use Chrome/Edge, Python 3.12, Node LTS, two open CMD windows for servers and a third for tests. DO NOT use real customer/field data. All stock and pump operations below are a **local simulation**.
 
 ## 0. Preconditions
 
-1. Follow `START_HERE_NEW_DRIVE.md` Sections 1–5. Confirm CMD backend `http://127.0.0.1:8000/api/health` returns `{"status":"ok", ...}`.
+1. Follow [Getting started](../README.md#getting-started-windows-cmd). Confirm CMD backend `http://127.0.0.1:8000/api/health` returns `{"status":"ok", ...}`.
 2. Confirm `http://127.0.0.1:5173` opens a styled **Welcome back** page, not unformatted HTML.
 3. Create four accounts using `backend/scripts/create_user.py`, each with a unique private password: `admin01`, `supervisor01`, `operator01`, `technician01`. Do not test brute force (five failed logins temporarily lock an account).
-4. Run `test-all-windows.cmd`. Target for the source in this ZIP: **51 integrated backend tests**, **82 original v3.1 tests + 1 skipped**, **Vite production build**. Exact counts change if you add tests; record actual results.
+4. Run the commands in [Testing](../README.md#testing). Target for this baseline: **51 integrated backend tests**, **82 original v3.1 tests + 1 skipped**, **Vite production build**. Exact counts change if you add tests; record actual results.
 5. In your browser, use one tab/account at a time or separate private windows. Cookie sessions are per browser profile; switching accounts logs out the previous user in that browser session.
 
 ## A. Identity, UI and RBAC (UI-01–UI-08)
@@ -102,12 +102,12 @@ Audio data and model responses may be provider-metered. Your coupon is unique; *
 
 ## H. Backend command tests and negative gates
 
-Run from a **THIRD CMD window**:
+Run from a **THIRD CMD window** opened in the repository root:
 
 ```bat
-cd /d F:\JalRakshak_Resolve_Master
 cd backend
 .venv\Scripts\python.exe -m pytest tests -q
+.venv\Scripts\python.exe scripts\check_schema.py
 cd ..\validation\v3_1_original
 ..\..\backend\.venv\Scripts\python.exe -m pytest tests -q
 cd ..\..\frontend

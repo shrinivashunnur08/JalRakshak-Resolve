@@ -27,3 +27,12 @@ validation/v3_1_original/.venv/
 validation/v3_1_original/data/
 validation/v3_1_original/**/__pycache__/
 validation/v3_1_original/**/.pytest_cache/
+
+# Additional local secrets and test artifacts
+application_default_credentials.json
+service-account*.json
+credentials.json
+*.pem
+*.key
+.envrc
+.hypothesis/
