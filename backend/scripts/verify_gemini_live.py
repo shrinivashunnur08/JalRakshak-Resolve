@@ -8,14 +8,14 @@ import wave
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import config as _config
-from app.voice import genai_client, live_session_config, live_failure, private_close_reason
+from app.voice import genai_client, live_session_config, live_failure, private_close_reason, configured_live_model
 
 async def main():
     client = None
     stage = 'setup'
     try:
         client = genai_client(live=True)
-        model = os.getenv('GEMINI_LIVE_MODEL', 'gemini-3.8-live')
+        model = configured_live_model()
         print('MODEL:', model)
         print('Testing full application setup, including safety instructions.')
         start = time.perf_counter()

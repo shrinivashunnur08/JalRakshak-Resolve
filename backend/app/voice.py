@@ -10,6 +10,7 @@ import json
 import os
 import logging
 import re
+from importlib.metadata import version
 
 from fastapi import WebSocket, WebSocketDisconnect
 from .auth import COOKIE_NAME, token_hash, utc_iso
@@ -28,16 +29,30 @@ VOICE_INSTRUCTION = (
 )
 
 
+def gemini_provider():
+    return os.getenv('JR_GEMINI_PROVIDER', 'vertex').strip().lower()
+
+
+def developer_key():
+    return (os.getenv('GEMINI_API_KEY', '').strip() or
+            os.getenv('GOOGLE_API_KEY', '').strip())
+
+
+def configured_live_model():
+    default = 'gemini-3.8-live' if gemini_provider() == 'developer' else 'gemini-live-2.5-flash-native-audio'
+    return os.getenv('GEMINI_LIVE_MODEL', default).strip()
+
+
 def live_credentials_ready():
-    provider = os.getenv('JR_GEMINI_PROVIDER', 'vertex').lower()
+    provider = gemini_provider()
     if provider == 'developer':
-        return bool(os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_API_KEY'))
+        return bool(developer_key())
     return bool(os.getenv('GOOGLE_CLOUD_PROJECT') and not os.getenv('GOOGLE_CLOUD_PROJECT','').startswith('YOUR_') and os.getenv('GOOGLE_CLOUD_LOCATION'))
 
 
 def genai_client(*, live=False):
     from google import genai
-    provider = os.getenv('JR_GEMINI_PROVIDER', 'vertex').lower()
+    provider = gemini_provider()
     if provider == 'developer':
         options = {}
         if live:
@@ -45,7 +60,11 @@ def genai_client(*, live=False):
             # Explicit host without trailing slash avoids malformed WS paths.
             options['http_options'] = {'api_version': 'v1beta',
                                        'base_url': 'https://generativelanguage.googleapis.com'}
-        return genai.Client(api_key=os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_API_KEY'), **options)
+        if not developer_key():
+            raise ValueError('Gemini Developer API key is missing')
+        return genai.Client(vertexai=False, api_key=developer_key(), **options)
+    if provider != 'vertex':
+        raise ValueError('Unsupported JR_GEMINI_PROVIDER')
     return genai.Client(vertexai=True, project=os.environ['GOOGLE_CLOUD_PROJECT'],
                         location=os.environ['GOOGLE_CLOUD_LOCATION'])
 
@@ -80,7 +99,7 @@ def live_failure(exc, stage):
 
 
 def private_close_reason(exc):
-    """Local diagnostic only; never send this to the browser or server logs."""
+    """Redact provider reasons for local probes and private setup-only logs."""
     reason = getattr(getattr(exc, 'rcvd', None), 'reason', None)
     if not reason:
         reason = getattr(exc, 'message', None)
@@ -88,8 +107,8 @@ def private_close_reason(exc):
         return '(no close reason supplied)'
     for key in ('GEMINI_API_KEY', 'GOOGLE_API_KEY'):
         secret = os.getenv(key)
-        if secret:
-            reason = reason.replace(secret, '[redacted]')
+        if secret and secret.strip():
+            reason = reason.replace(secret, '[redacted]').replace(secret.strip(), '[redacted]')
     reason = re.sub(r'AIza[0-9A-Za-z_-]+', '[redacted]', reason)
     reason = re.sub(r'https?://\S+|wss?://\S+', '[URL redacted]', reason)
     reason = re.sub(r'(?i)(bearer\s+|api[_ -]?key[=: ]+|token[=: ]+)\S+', r'\1[redacted]', reason)
@@ -138,7 +157,7 @@ async def serve_voice(ws: WebSocket):
         await ws.send_json({'type':'error','message':'Install backend/requirements-gemini.txt first.'})
         await ws.close(code=1011)
         return
-    model = os.getenv('GEMINI_LIVE_MODEL','gemini-live-2.5-flash-native-audio')
+    model = configured_live_model()
     client = None
     stage = 'setup'
 
@@ -186,6 +205,14 @@ async def serve_voice(ws: WebSocket):
                 await ws.send_json({'type':'turn_complete'})
 
     try:
+        # Never print a credential, request payload, audio, or transcript.
+        safe_model = model if re.fullmatch(r'(?:models/)?gemini-[a-zA-Z0-9._-]{1,90}', model) else '[invalid/unrecognized]'
+        provider = gemini_provider()
+        safe_provider = provider if provider in ('developer', 'vertex') else '[invalid]'
+        logging.getLogger(__name__).warning(
+            'JR_LIVE_SETUP provider=%s model=%s sdk=%s key_present=%s commit=%s',
+            safe_provider, safe_model, version('google-genai'), bool(developer_key()),
+            os.getenv('RENDER_GIT_COMMIT', 'local')[:12])
         client = genai_client(live=True)
         config = live_session_config()
         async with client.aio.live.connect(model=model, config=config) as session:
@@ -205,6 +232,12 @@ async def serve_voice(ws: WebSocket):
         try:
             details = live_failure(exc, stage)
             logging.getLogger(__name__).warning('Gemini Live %s', details)
+            # At setup, no user audio or transcript has been transmitted yet.
+            # Only the sanitized provider close reason is logged to the private
+            # service log. Never return provider internals to browser clients.
+            if stage == 'setup':
+                logging.getLogger(__name__).warning(
+                    'JR_LIVE_REJECTION %s reason=%s', details, private_close_reason(exc))
             await ws.send_json({'type':'error','message':f'Gemini Live failed ({details}). Reconnect after checking configuration.'})
         except RuntimeError:
             pass
