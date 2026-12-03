@@ -39,6 +39,27 @@ flowchart LR
 
 The integrated prototype uses fictional operational data and a local inventory simulation. It never actuates physical pumps or dispatches real maintenance workers.
 
+<!-- product-gallery:start -->
+## Product preview
+
+Actual application captures from the Field Dossier supervisor workspace using simulated asset records.
+
+### Incident workspace
+
+![Incident desk](docs/images/incident-desk.png)
+
+### Asset registry
+
+![Asset registry](docs/images/asset-registry.png)
+
+### Evidence and specialist intelligence
+
+![Evidence and specialist review](docs/images/evidence-review.png)
+
+[Explore all ten product screens](docs/PRODUCT_PREVIEW.md) — voice intake, correction read-back, document ingestion, condition monitoring, preventive maintenance, field tools and operational audit.
+
+<!-- product-gallery:end -->
+
 ## Implementation status
 
 | Capability | Current status |
