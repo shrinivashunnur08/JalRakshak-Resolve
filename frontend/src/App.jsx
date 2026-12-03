@@ -362,10 +362,10 @@ export default function App({ session, onLogout, onNavigate }) {
 
           <div className="environment-indicator">
             <span className="environment-light" />
-            LOCAL DEVELOPMENT
+            OPERATIONS WORKSPACE
           </div>
 
-          <p>Fictional field records. No physical equipment connected.</p>
+          <p>Demonstration data · no physical equipment connected.</p>
         </div>
       </aside>
 
@@ -374,7 +374,7 @@ export default function App({ session, onLogout, onNavigate }) {
           <div className="topbar-path">
             OPERATIONS
             <span>/</span>
-            {({incidents:"INCIDENT DESK",assets:"ASSET REGISTRY",recovery:"CORRECTION & RECOVERY",evidence:"EVIDENCE REVIEW",voice:"GEMINI LIVE",monitor:"ASSET MONITORING",field:"FIELD TOOLS",audit:"AUDIT LOG"})[view]}
+            {({incidents:"INCIDENT DESK",assets:"ASSET REGISTRY",recovery:"CORRECTION & RECOVERY",evidence:"EVIDENCE REVIEW",voice:"GEMINI LIVE",monitor:"ASSET MONITORING",maintenance:"MAINTENANCE PLANS",field:"FIELD TOOLS",audit:"AUDIT LOG"})[view]}
           </div>
 
           <div className="topbar-right">
@@ -655,7 +655,7 @@ export default function App({ session, onLogout, onNavigate }) {
                 <h2>Asset registry</h2>
               </div>
 
-              <span className="count-label">SIMULATED RECORDS</span>
+              <span className="count-label">ASSET REGISTER</span>
             </div>
 
             <div className="table-scroll">
@@ -714,21 +714,20 @@ export default function App({ session, onLogout, onNavigate }) {
             <h3>Built for accountable operations.</h3>
 
             <p>
-              Simulated data and read-only AI suggestions are clearly distinguished from
-              approval-controlled local operations. Real-world device control is disabled.
+              AI recommendations remain advisory. Operational actions require authorization and verified outcomes.
             </p>
           </div>
 
           <div className="system-state">
             <CheckCircle2 size={15} />
-            LOCAL PROTOTYPE
+            CONTROLLED EXECUTION
           </div>
         </section>
 
         <footer className="page-footer">
           <span>JALRAKSHAK RESOLVE / FIELD DOSSIER</span>
 
-          <span>LOCAL DEVELOPMENT · SIMULATED DATA</span>
+          <span>FIELD OPERATIONS</span>
         </footer>
       </main>
 
