@@ -1,6 +1,6 @@
 # JalRakshak Resolve — MASTER source package
 
-**Start here:** [`START_HERE_NEW_DRIVE.md`](START_HERE_NEW_DRIVE.md).
+
 
 This is a **working local development system + complete v3.1–v6.0 locked engineering scope**, not a declaration that all 15 chunks are deployed, validated, or integrated. It is a serious prototype prepared for the Build with Google Gemini prototype round. All provided assets, symptoms, parts and site data are fictional. **Never control a physical pump or commit real vendor actions with this code as-is.**
 
