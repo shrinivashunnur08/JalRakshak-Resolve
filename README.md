@@ -30,15 +30,4 @@ Create accounts using `backend/scripts/create_user.py`, then launch `run-backend
 - Full Vite/npm build: **NOT verified in builder**, because DNS lookups for `registry.npmjs.org` failed. Run `npm install && npm run build` on Windows as documented.
 - Actual Google Gemini voice, model access and coupon billing: **NOT verified**, require you to authorize the account and measure results.
 
-## Authoritative documentation
 
-- [`START_HERE_NEW_DRIVE.md`](START_HERE_NEW_DRIVE.md): detailed fresh-drive setup and credentials actions
-- [`docs/COMPLETE_WINDOWS_TEST_MATRIX.md`](docs/COMPLETE_WINDOWS_TEST_MATRIX.md): 43 manual test cases + automated commands + expected results
-- [`docs/GOOGLE_CLOUD_CREDITS.md`](docs/GOOGLE_CLOUD_CREDITS.md): $100 credit terms, safe redemption, Vertex project, keys, budgets and cloud costs
-- [`docs/LOCKED_ROADMAP_V31_TO_V60_15_CHUNKS.md`](docs/LOCKED_ROADMAP_V31_TO_V60_15_CHUNKS.md): all six locked releases and 15 chunks, unshortened
-- [`docs/FINAL_ACCEPTANCE_MATRIX.md`](docs/FINAL_ACCEPTANCE_MATRIX.md): precisely what is built, verified, partial or missing
-- [`docs/RECONCILIATION_AND_PARITY.md`](docs/RECONCILIATION_AND_PARITY.md): original v3.1 versus main runtime safety behavior gaps
-- [`docs/JURY_DEMO_AND_MEASUREMENT.md`](docs/JURY_DEMO_AND_MEASUREMENT.md): real-event feedback, 120-second demo, latency/ASR/data/ROI protocol
-- [`docs/MEASUREMENT_LOG.csv`](docs/MEASUREMENT_LOG.csv): blank field measurement table, no fake results
-
-**Never put your private promotional coupon, Gemini API key, Google ADC credentials or user SQLite DB into GitHub, the demo video or support messages.**
