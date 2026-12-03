@@ -1,40 +1,67 @@
-"""Opt-in one-request Gemini Live handshake check using the actual app client."""
+"""Opt-in real Live acceptance test, using exactly the production setup."""
 import asyncio
 import getpass
 import os
 import sys
 import time
+import wave
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import config as _config
-from app.voice import genai_client
+from app.voice import genai_client, live_session_config, live_failure, private_close_reason
 
 async def main():
     client = None
+    stage = 'setup'
     try:
         client = genai_client(live=True)
+        model = os.getenv('GEMINI_LIVE_MODEL', 'gemini-3.8-live')
+        print('MODEL:', model)
+        print('Testing full application setup, including safety instructions.')
         start = time.perf_counter()
-        async with asyncio.timeout(30):
-            async with client.aio.live.connect(
-                model=os.getenv('GEMINI_LIVE_MODEL', 'gemini-3.8-live'),
-                config={'response_modalities':['AUDIO'],
-                        'input_audio_transcription':{}, 'output_audio_transcription':{}}
-            ) as session:
-                if getattr(session, 'setup_complete', None) is None and getattr(session, 'session_id', None) is None:
-                    # SDK property availability varies; the context manager has returned.
-                    print('Live context opened; check audio in the browser separately.')
-                print('PASS: Gemini Live connection opened')
+        async with asyncio.timeout(60):
+            async with client.aio.live.connect(model=model, config=live_session_config()) as session:
+                print('PASS: Full application setup accepted')
                 print('CONNECTION MS:', round((time.perf_counter()-start)*1000))
-                print('Microphone input and audio response are not verified by this check.')
+                stage = 'audio generation'
+                await session.send_realtime_input(text='This is a fictional demonstration. Pump P-02, North Works, Tank A is tripping. Ask me to confirm the asset in one short sentence.')
+                chunks = []
+                size = 0
+                first_audio = None
+                sent = time.perf_counter()
+                async for reply in session.receive():
+                    content = reply.server_content
+                    if not content:
+                        continue
+                    turn = content.model_turn
+                    for part in (turn.parts or []) if turn else []:
+                        inline = getattr(part, 'inline_data', None)
+                        if inline and inline.data:
+                            if first_audio is None:
+                                first_audio = round((time.perf_counter()-sent)*1000)
+                            size += len(inline.data)
+                            if size > 2_880_000:
+                                raise RuntimeError('Audio response exceeded test limit')
+                            chunks.append(inline.data)
+                if not chunks:
+                    raise RuntimeError('No audio returned')
+                # Keep output outside the repo; no transcript or credentials saved.
+                import tempfile
+                out = Path(tempfile.gettempdir()) / 'jalrakshak_live_test.wav'
+                with wave.open(str(out), 'wb') as wav:
+                    wav.setnchannels(1)
+                    wav.setsampwidth(2)
+                    wav.setframerate(24000)
+                    wav.writeframes(b''.join(chunks))
+                print('PASS: Live model returned actual audio')
+                print('FIRST AUDIO MS:', first_audio)
+                print('AUDIO BYTES:', size)
+                print('WAV:', out)
+                print('Browser microphone and hosted streaming still require verification.')
         return 0
     except Exception as exc:
-        print('FAIL:', type(exc).__name__)
-        status = getattr(getattr(exc,'response',None),'status_code',None)
-        code = getattr(getattr(exc,'rcvd',None),'code',None)
-        api_code = getattr(exc,'code',None)
-        print('HTTP STATUS:', status if isinstance(status,int) else None)
-        print('API CODE:', api_code if isinstance(api_code,int) else None)
-        print('CLOSE CODE:', code if isinstance(code,int) else None)
+        print('FAIL:', live_failure(exc, stage))
+        print('PROVIDER REASON (redacted):', private_close_reason(exc))
         return 1
     finally:
         if client is not None:

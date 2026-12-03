@@ -8,6 +8,8 @@ import asyncio
 import base64
 import json
 import os
+import logging
+import re
 
 from fastapi import WebSocket, WebSocketDisconnect
 from .auth import COOKIE_NAME, token_hash, utc_iso
@@ -46,6 +48,52 @@ def genai_client(*, live=False):
         return genai.Client(api_key=os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_API_KEY'), **options)
     return genai.Client(vertexai=True, project=os.environ['GOOGLE_CLOUD_PROJECT'],
                         location=os.environ['GOOGLE_CLOUD_LOCATION'])
+
+
+def live_session_config():
+    """One setup contract for the real bridge and the acceptance probe."""
+    from google.genai import types
+    return types.LiveConnectConfig(
+        response_modalities=['AUDIO'],
+        system_instruction=types.Content(parts=[types.Part(text=VOICE_INSTRUCTION)]),
+        input_audio_transcription=types.AudioTranscriptionConfig(),
+        output_audio_transcription=types.AudioTranscriptionConfig(),
+    )
+
+
+def live_failure(exc, stage):
+    """Classify close codes; never publish raw provider messages or credentials."""
+    status = getattr(getattr(exc, 'response', None), 'status_code', None)
+    code = getattr(getattr(exc, 'rcvd', None), 'code', None)
+    api = getattr(exc, 'code', None)
+    if not isinstance(code, int) and isinstance(api, int) and 1000 <= api <= 4999:
+        code = api
+    if isinstance(status, int):
+        detail = f'HTTP {status}'
+    elif isinstance(code, int):
+        detail = f'WS {code}'
+    elif isinstance(api, int):
+        detail = f'API {api}'
+    else:
+        detail = type(exc).__name__
+    return f'{stage}: {detail}'
+
+
+def private_close_reason(exc):
+    """Local diagnostic only; never send this to the browser or server logs."""
+    reason = getattr(getattr(exc, 'rcvd', None), 'reason', None)
+    if not reason:
+        reason = getattr(exc, 'message', None)
+    if not isinstance(reason, str):
+        return '(no close reason supplied)'
+    for key in ('GEMINI_API_KEY', 'GOOGLE_API_KEY'):
+        secret = os.getenv(key)
+        if secret:
+            reason = reason.replace(secret, '[redacted]')
+    reason = re.sub(r'AIza[0-9A-Za-z_-]+', '[redacted]', reason)
+    reason = re.sub(r'https?://\S+|wss?://\S+', '[URL redacted]', reason)
+    reason = re.sub(r'(?i)(bearer\s+|api[_ -]?key[=: ]+|token[=: ]+)\S+', r'\1[redacted]', reason)
+    return ' '.join(reason.split())[:500]
 
 
 async def serve_voice(ws: WebSocket):
@@ -92,6 +140,7 @@ async def serve_voice(ws: WebSocket):
         return
     model = os.getenv('GEMINI_LIVE_MODEL','gemini-live-2.5-flash-native-audio')
     client = None
+    stage = 'setup'
 
     async def from_browser(session):
         while True:
@@ -138,10 +187,9 @@ async def serve_voice(ws: WebSocket):
 
     try:
         client = genai_client(live=True)
-        config = {'response_modalities': ['AUDIO'],
-                  'system_instruction':VOICE_INSTRUCTION,
-                  'input_audio_transcription':{}, 'output_audio_transcription':{}}
+        config = live_session_config()
         async with client.aio.live.connect(model=model, config=config) as session:
+            stage = 'stream'
             await ws.send_json({'type':'ready','model':model,
                  'notice':'Read-only Gemini audio. No operational tools or side effects.'})
             tasks = [asyncio.create_task(from_browser(session)),asyncio.create_task(from_gemini(session))]
@@ -155,12 +203,9 @@ async def serve_voice(ws: WebSocket):
         return
     except Exception as exc:
         try:
-            status = getattr(getattr(exc, 'response', None), 'status_code', None)
-            code = getattr(getattr(exc, 'rcvd', None), 'code', None)
-            if not isinstance(status, int):
-                status = getattr(exc, 'code', None)
-            details = f'HTTP/API {status}' if isinstance(status, int) else (f'WS {code}' if isinstance(code, int) else type(exc).__name__)
-            await ws.send_json({'type':'error','message':f'Gemini Live failed ({details}). Check model access, quota and API endpoint.'})
+            details = live_failure(exc, stage)
+            logging.getLogger(__name__).warning('Gemini Live %s', details)
+            await ws.send_json({'type':'error','message':f'Gemini Live failed ({details}). Reconnect after checking configuration.'})
         except RuntimeError:
             pass
     finally:
