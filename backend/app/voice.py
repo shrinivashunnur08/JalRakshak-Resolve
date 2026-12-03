@@ -33,11 +33,17 @@ def live_credentials_ready():
     return bool(os.getenv('GOOGLE_CLOUD_PROJECT') and not os.getenv('GOOGLE_CLOUD_PROJECT','').startswith('YOUR_') and os.getenv('GOOGLE_CLOUD_LOCATION'))
 
 
-def genai_client():
+def genai_client(*, live=False):
     from google import genai
     provider = os.getenv('JR_GEMINI_PROVIDER', 'vertex').lower()
     if provider == 'developer':
-        return genai.Client(api_key=os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_API_KEY'))
+        options = {}
+        if live:
+            # Live is still on v1beta; SDK 3 defaults Developer API to v1.
+            # Explicit host without trailing slash avoids malformed WS paths.
+            options['http_options'] = {'api_version': 'v1beta',
+                                       'base_url': 'https://generativelanguage.googleapis.com'}
+        return genai.Client(api_key=os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_API_KEY'), **options)
     return genai.Client(vertexai=True, project=os.environ['GOOGLE_CLOUD_PROJECT'],
                         location=os.environ['GOOGLE_CLOUD_LOCATION'])
 
@@ -85,7 +91,7 @@ async def serve_voice(ws: WebSocket):
         await ws.close(code=1011)
         return
     model = os.getenv('GEMINI_LIVE_MODEL','gemini-live-2.5-flash-native-audio')
-    client = genai_client()
+    client = None
 
     async def from_browser(session):
         while True:
@@ -131,6 +137,7 @@ async def serve_voice(ws: WebSocket):
                 await ws.send_json({'type':'turn_complete'})
 
     try:
+        client = genai_client(live=True)
         config = {'response_modalities': ['AUDIO'],
                   'system_instruction':VOICE_INSTRUCTION,
                   'input_audio_transcription':{}, 'output_audio_transcription':{}}
@@ -140,6 +147,7 @@ async def serve_voice(ws: WebSocket):
             tasks = [asyncio.create_task(from_browser(session)),asyncio.create_task(from_gemini(session))]
             done,pending = await asyncio.wait(tasks,return_when=asyncio.FIRST_COMPLETED)
             for task in pending: task.cancel()
+            await asyncio.gather(*pending, return_exceptions=True)
             for task in done:
                 try: task.result()
                 except (WebSocketDisconnect,asyncio.CancelledError): pass
@@ -147,9 +155,23 @@ async def serve_voice(ws: WebSocket):
         return
     except Exception as exc:
         try:
-            await ws.send_json({'type':'error','message':f'Gemini Live session failed ({type(exc).__name__}). Check model, access, billing and network.'})
+            status = getattr(getattr(exc, 'response', None), 'status_code', None)
+            code = getattr(getattr(exc, 'rcvd', None), 'code', None)
+            if not isinstance(status, int):
+                status = getattr(exc, 'code', None)
+            details = f'HTTP/API {status}' if isinstance(status, int) else (f'WS {code}' if isinstance(code, int) else type(exc).__name__)
+            await ws.send_json({'type':'error','message':f'Gemini Live failed ({details}). Check model access, quota and API endpoint.'})
         except RuntimeError:
             pass
     finally:
+        if client is not None:
+            try:
+                await client.aio.aclose()
+            except Exception:
+                pass
+            try:
+                client.close()
+            except Exception:
+                pass
         try: await ws.close()
         except RuntimeError: pass
