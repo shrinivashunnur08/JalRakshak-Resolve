@@ -1,0 +1,1 @@
+"""JalRakshak Resolve application."""

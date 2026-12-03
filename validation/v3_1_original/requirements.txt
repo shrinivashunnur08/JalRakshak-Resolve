@@ -1,0 +1,10 @@
+# v3.0 pinned DIRECT dependencies. Python 3.12 or 3.13 (64-bit).
+# Reproducibility baseline: FastAPI/Starlette/HTTPX tested on Linux Python 3.13.
+# Windows and Gemini API routes require verification with your credentials.
+fastapi==0.128.2
+starlette==0.50.0
+httpx==0.28.1
+uvicorn==0.48.0
+python-dotenv==1.2.2
+pydantic==2.13.5
+google-genai==3.6.1

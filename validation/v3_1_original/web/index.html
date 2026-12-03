@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142434">
+  <title>JalRakshak Resolve | The Hallucinators</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><svg width="27" height="27" viewBox="0 0 32 32" fill="none"><path d="M16 3C9 12 6 16 6 21a10 10 0 0020 0c0-5-3-9-10-18z" stroke="#E9FFFF" stroke-width="2.5"/><path d="M10 22c1 3 3 5 6 5" stroke="#70D6C6" stroke-width="2.5" stroke-linecap="round"/></svg></div><div><div class="brand-name">JalRakshak</div><div class="brand-sub">RESOLVE <span>·</span> OPERATIONS AI</div></div></div>
+    <div class="workspace-tag"><span class="status-dot"></span> THE HALLUCINATORS <span class="tag-solo">SOLO BUILD</span></div>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav id="nav">
+      <button class="nav-link" data-page="overview"><span data-icon="layout"></span>Overview</button>
+      <button class="nav-link active" data-page="incidents"><span data-icon="alert"></span>Incident console<span class="nav-count" id="caseCount">0</span></button>
+      <button class="nav-link" data-page="voice"><span data-icon="mic"></span>Voice studio<span class="nav-live"></span></button>
+      <button class="nav-link" data-page="evidence"><span data-icon="book"></span>Evidence lab</button>
+      <button class="nav-link" data-page="operations"><span data-icon="layers"></span>Operations & stock</button>
+      <div class="nav-caption separate">ASSURANCE</div>
+      <button class="nav-link" data-page="reliability"><span data-icon="shield"></span>Reliability lab</button>
+      <button class="nav-link" data-page="about"><span data-icon="settings"></span>System & setup</button>
+    </nav>
+    <div class="side-bottom"><div class="side-bottom-header"><span class="side-pulse"></span> LOCAL DEMONSTRATION</div><p>All infrastructure, operators, records and transactions are simulated.</p><div class="side-divider"></div><span>PS 02 · Build with Gemini</span><b>Application v3.1</b></div>
+  </aside>
+  <div class="main-wrap"><header class="topbar"><div class="crumb"><span>Workspace</span><span class="crumb-chevron">/</span><strong id="crumbTitle">Overview</strong></div><div class="top-actions"><div class="top-simulation"><span class="tiny-dot"></span> SIMULATED OPERATIONAL DATA</div><div class="connection-status" id="apiStatus">Connecting...</div><button class="user-chip" id="identityBtn" title="Switch demo user">Sign in</button><button class="iconbutton" id="refreshBtn" title="Refresh data"><span data-icon="refresh"></span></button><div class="avatar">TH</div></div></header>
+    <main id="appMain"><div class="initial-loading">Preparing simulated operation centre...</div></main>
+    <footer class="footer">JALRAKSHAK RESOLVE <span>·</span> PROPOSED FIELD OPERATIONS AGENT <span>·</span> NO PHYSICAL PUMP CONTROL <span>·</span> © THE HALLUCINATORS</footer>
+  </div>
+</div>
+<div id="loginGate" class="login-gate" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+  <form id="loginForm" class="login-card">
+    <div class="login-logo">JR</div><span class="login-kicker">THE HALLUCINATORS · LOCAL SYSTEM</span>
+    <h1 id="loginTitle">JalRakshak Resolve</h1>
+    <p>Secure local demo session. All records and actions are simulated; no real equipment control.</p>
+    <label for="loginUser">Demo identity</label>
+    <select id="loginUser" required><option value="operator">Operator · tier 2</option><option value="supervisor">Supervisor · tier 3</option></select>
+    <label for="loginPin">Demo PIN</label><input id="loginPin" type="password" required autocomplete="off" placeholder="Enter PIN"/>
+    <button type="submit">Sign in to incident console</button>
+    <div class="login-help">Default local values: operator / <code>246810</code>, supervisor / <code>135790</code>. Change both in <code>.env</code>.</div>
+    <div class="login-error" id="loginError" aria-live="polite"></div>
+  </form>
+</div>
+<div id="toastStack" class="toast-stack" aria-live="polite"></div>
+<dialog id="confirmDialog"><form method="dialog" id="confirmForm"><div class="dialog-top"><div class="dialog-icon" id="dialogIcon">!</div><button class="dialog-close" value="cancel" type="submit">×</button></div><h2 id="dialogTitle">Confirm action</h2><p id="dialogDescription"></p><div id="dialogBody"></div><div class="dialog-actions"><button class="btn btn-outline" value="cancel" type="submit">Cancel</button><button class="btn btn-primary" value="proceed" type="submit" id="dialogSubmit">Continue</button></div></form></dialog>
+<script src="/assets/app.js"></script>
+</body></html>

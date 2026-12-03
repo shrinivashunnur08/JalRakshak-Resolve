@@ -1,0 +1,2 @@
+# Hypothesis is needed by the retained v3.1 safety regression suite.
+hypothesis>=6,<7

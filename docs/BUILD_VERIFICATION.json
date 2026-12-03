@@ -1,0 +1,24 @@
+{
+  "package": "JalRakshak Resolve Master",
+  "release": "advanced local prototype / locked v3.1–v6.0 scope",
+  "date_utc": "2026-11-26/27",
+  "integrated_backend_tests": {
+    "passed": 51,
+    "verified": true
+  },
+  "original_v3_1_reference_tests": {
+    "passed": 82,
+    "skipped": 1,
+    "verified": true,
+    "not_runtime_parity": true
+  },
+  "frontend_js_jsx": "syntactically parsed by TypeScript parser",
+  "css": "tinycss2 stylesheet parsed",
+  "npm_build": "NOT VERIFIED: npm registry DNS EAI_AGAIN in container",
+  "live_gemini": "NOT VERIFIED: requires user Google account and quotas",
+  "no_external_operational_action": true,
+  "physical_pump_control": "not implemented and not authorized",
+  "predictive_model_validated": false,
+  "external_inventory_parity": "NOT VERIFIED; original v3.1 retained as reference",
+  "commercial_readiness": "NOT production validated"
+}

@@ -1,0 +1,29 @@
+# Private credentials and runtime data
+.env
+.env.*
+!.env.example
+backend/.env
+backend/data/
+frontend/node_modules/
+frontend/dist/
+backend/.venv/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+*.log
+backend/backups/
+
+# Archived safety reference is source only, no runtime secrets or databases
+validation/v3_1_original/.env
+validation/v3_1_original/.venv/
+validation/v3_1_original/data/
+validation/v3_1_original/**/__pycache__/
+validation/v3_1_original/**/.pytest_cache/

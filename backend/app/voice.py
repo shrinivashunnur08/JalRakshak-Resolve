@@ -1,0 +1,155 @@
+"""Authenticated browser <-> Google Gemini Live raw PCM bridge.
+
+Experimental integration: requires explicit user consent, Google credentials and
+model access. It cannot execute any tools or change operational records.
+Audio input: PCM16 mono 16kHz. Audio output: PCM16 mono 24kHz.
+"""
+import asyncio
+import base64
+import json
+import os
+
+from fastapi import WebSocket, WebSocketDisconnect
+from .auth import COOKIE_NAME, token_hash, utc_iso
+from .db import connection
+
+
+VOICE_INSTRUCTION = (
+    "You are the JalRakshak Resolve voice reporting assistant for fictional water-pump incidents. "
+    "Respond briefly in the operator's language (English, Hindi or Hinglish when you can). "
+    "Ask for read-back confirmation including pump ID and site. "
+    "Never claim that any inventory reservation, work order, technician notification, "
+    "equipment shutdown or restart took place. You cannot execute tools; you are not "
+    "authorized to change operational state. Do not infer that a misheard pump ID is true. "
+    "When corrected, explicitly acknowledge uncertainty and request a new confirmation. "
+    "Do not give specific live electrical safety instructions."
+)
+
+
+def live_credentials_ready():
+    provider = os.getenv('JR_GEMINI_PROVIDER', 'vertex').lower()
+    if provider == 'developer':
+        return bool(os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_API_KEY'))
+    return bool(os.getenv('GOOGLE_CLOUD_PROJECT') and not os.getenv('GOOGLE_CLOUD_PROJECT','').startswith('YOUR_') and os.getenv('GOOGLE_CLOUD_LOCATION'))
+
+
+def genai_client():
+    from google import genai
+    provider = os.getenv('JR_GEMINI_PROVIDER', 'vertex').lower()
+    if provider == 'developer':
+        return genai.Client(api_key=os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_API_KEY'))
+    return genai.Client(vertexai=True, project=os.environ['GOOGLE_CLOUD_PROJECT'],
+                        location=os.environ['GOOGLE_CLOUD_LOCATION'])
+
+
+async def serve_voice(ws: WebSocket):
+    origin = ws.headers.get('origin', '')
+    allowed = {'http://127.0.0.1:5173','http://localhost:5173',
+               'http://127.0.0.1:8000','http://localhost:8000'}
+    if os.getenv('JR_ALLOWED_ORIGIN'):
+        allowed.add(os.environ['JR_ALLOWED_ORIGIN'])
+    if origin not in allowed:
+        await ws.close(code=1008, reason='Untrusted origin')
+        return
+    raw = ws.cookies.get(COOKIE_NAME)
+    if not raw:
+        await ws.close(code=1008, reason='Login required')
+        return
+    with connection() as db:
+        row = db.execute('''SELECT s.csrf_token FROM sessions s JOIN users u ON u.id=s.user_id
+              WHERE s.token_hash=? AND u.active=1 AND s.expires_at>?''',
+              (token_hash(raw), utc_iso())).fetchone()
+    if row is None:
+        await ws.close(code=1008, reason='Session expired')
+        return
+
+    await ws.accept()
+    try:
+        first = await asyncio.wait_for(ws.receive_json(), timeout=12)
+    except (asyncio.TimeoutError, ValueError, WebSocketDisconnect):
+        await ws.close(code=1008, reason='Session handshake failed')
+        return
+    import secrets
+    if (first.get('type') != 'start' or first.get('consent') is not True or
+        not secrets.compare_digest(str(first.get('csrf', '')), row['csrf_token'])):
+        await ws.close(code=1008, reason='Consent or CSRF required')
+        return
+    if not live_credentials_ready():
+        await ws.send_json({'type':'error','message':'Google Gemini Live not configured. See docs/GOOGLE_CLOUD_CREDITS.md.'})
+        await ws.close(code=1011)
+        return
+    try:
+        from google.genai import types
+    except ImportError:
+        await ws.send_json({'type':'error','message':'Install backend/requirements-gemini.txt first.'})
+        await ws.close(code=1011)
+        return
+    model = os.getenv('GEMINI_LIVE_MODEL','gemini-live-2.5-flash-native-audio')
+    client = genai_client()
+
+    async def from_browser(session):
+        while True:
+            message = await ws.receive_json()
+            kind = message.get('type')
+            if kind == 'audio':
+                packet = base64.b64decode(message.get('pcm_base64',''), validate=True)
+                if len(packet) > 32768 or len(packet) % 2:
+                    raise ValueError('Invalid PCM audio packet')
+                await session.send_realtime_input(audio=types.Blob(data=packet,
+                                    mime_type='audio/pcm;rate=16000'))
+            elif kind == 'audio_end':
+                await session.send_realtime_input(audio_stream_end=True)
+            elif kind == 'stop':
+                return
+            else:
+                raise ValueError('Unexpected voice message')
+
+    async def from_gemini(session):
+        async for reply in session.receive():
+            content = reply.server_content
+            if not content:
+                continue
+            if content.interrupted:
+                await ws.send_json({'type':'interrupted'})
+            if getattr(content, 'input_transcription', None):
+                value = getattr(content.input_transcription, 'text', None)
+                if value:
+                    await ws.send_json({'type':'input_transcription','text':value})
+            if getattr(content, 'output_transcription', None):
+                value = getattr(content.output_transcription, 'text', None)
+                if value:
+                    await ws.send_json({'type':'output_transcription','text':value})
+            if content.model_turn:
+                for part in content.model_turn.parts or []:
+                    inline = getattr(part, 'inline_data', None)
+                    if inline and inline.data:
+                        await ws.send_json({'type':'audio','pcm_base64':base64.b64encode(inline.data).decode('ascii'),
+                                            'rate':24000})
+                    elif getattr(part,'text',None):
+                        await ws.send_json({'type':'text','text':part.text})
+            if getattr(content, 'turn_complete', False):
+                await ws.send_json({'type':'turn_complete'})
+
+    try:
+        config = {'response_modalities': ['AUDIO'],
+                  'system_instruction':VOICE_INSTRUCTION,
+                  'input_audio_transcription':{}, 'output_audio_transcription':{}}
+        async with client.aio.live.connect(model=model, config=config) as session:
+            await ws.send_json({'type':'ready','model':model,
+                 'notice':'Read-only Gemini audio. No operational tools or side effects.'})
+            tasks = [asyncio.create_task(from_browser(session)),asyncio.create_task(from_gemini(session))]
+            done,pending = await asyncio.wait(tasks,return_when=asyncio.FIRST_COMPLETED)
+            for task in pending: task.cancel()
+            for task in done:
+                try: task.result()
+                except (WebSocketDisconnect,asyncio.CancelledError): pass
+    except (WebSocketDisconnect,asyncio.CancelledError):
+        return
+    except Exception as exc:
+        try:
+            await ws.send_json({'type':'error','message':f'Gemini Live session failed ({type(exc).__name__}). Check model, access, billing and network.'})
+        except RuntimeError:
+            pass
+    finally:
+        try: await ws.close()
+        except RuntimeError: pass
