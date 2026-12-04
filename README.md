@@ -11,6 +11,28 @@ Voice-first, agentic maintenance and decision-integrity platform for rural water
 
 **Build with Google Gemini Hackathon | PS 02 — Voice-Driven Agentic Workflow Automation | Team The Hallucinators**
 
+## Live application and jury access
+
+**[Open JalRakshak Resolve](https://jalrakshak-resolve-ai.onrender.com/)** — hosted on Render (Oregon).
+
+No local installation or Google Cloud account is required to explore the operational demo. Use the following dedicated, public demonstration accounts. These accounts operate on shared fictional equipment, inventory and maintenance records only.
+
+| Role | Username | Password | What to explore |
+|---|---|---|---|
+| Supervisor | `demo-supervisor` | `JR-Jury-Supervisor26!` | Incident review, approvals, reservations, maintenance verification and audit |
+| Operator | `demo-operator` | `JR-Jury-Operator26!` | Field reports, spare proposals and equipment correction |
+| Technician | `demo-technician` | `JR-Jury-Technician26!` | Assigned work orders and maintenance evidence |
+| Administrator | `demo-admin` | Provided privately to authorized judges | Team and account management |
+| AI evaluation (supervisor) | `ai-supervisor` | Provided privately to authorized judges | Gemini Live, evidence critique and four Gemini specialist modules |
+
+Administrator and AI evaluation passwords are shared separately through a private jury-access note or the registered hackathon contact. They are not published in this public repository. Public operational accounts cannot invoke the hosted Gemini endpoints.
+
+**Suggested evaluation:** sign in as operator, create an incident for P-02 (North Works, Tank A), propose its BR-6205 spare, and authorize it as supervisor. Return as operator and correct the same incident to P-03 (East Works, Tank B). Observe the compensated reservation, then create a fresh BR-6307 proposal for supervisor approval. Assign a technician, submit evidence and verify completion. Use separate browser profiles or sign out when switching accounts.
+
+For the AI evaluation account, open Gemini Live, grant microphone consent and report a pump fault in Hinglish. Evidence review provides the Gemini specialist and critique controls. AI access is restricted to protect the API quota.
+
+The free hosting instance may take time to wake after inactivity. Its shared demonstration database can reset on restart or redeployment. Do not enter real operational or personal data.
+
 ## The problem
 
 A pump-house operator must communicate faults, identify the right asset, consult technical guidance, coordinate spares and obtain approval. A misheard or corrected equipment identifier can invalidate actions that have already been taken. Updating a conversation alone cannot undo an incorrect operational commitment.
@@ -68,8 +90,8 @@ Actual application captures from the Field Dossier supervisor workspace using si
 | Corrective and preventive maintenance, evidence and handovers | Local baseline implemented and tested |
 | Evidence-linked diagnosis and document retrieval | Local lexical retrieval and deterministic analysis |
 | Hindi/Hinglish/Marathi text interpretation, responsive UI, QR and draft tools | Partial local field capabilities |
-| Gemini reasoning and four specialist calls | Implemented in code; live provider verification pending |
-| Gemini Live bidirectional audio bridge | Experimental; live audio verification pending |
+| Gemini reasoning and four specialist calls | Gemini 3.1 Flash-Lite Developer API; local text connectivity verified; hosted specialist outputs require separate verification |
+| Gemini Live bidirectional audio bridge | Gemini 3.8 Live via Developer API; hosted Hinglish interaction demonstrated |
 | Full agent orchestration, semantic RAG, encrypted offline sync, tenant isolation and predictive models | Advanced roadmap; incomplete |
 | External-service safety recovery | Separate v3.1 reference; full integrated parity pending |
 
@@ -108,7 +130,7 @@ The original v3.1 reference preserves independent HTTP recovery scenarios involv
 
 ## Technology and repository layout
 
-React / Vite · Python 3.12 / FastAPI · SQLite · Argon2 · Google Gen AI SDK · pytest
+React / Vite · Python 3.12 / FastAPI · SQLite · Argon2 · Google Gen AI SDK 3.7.0 · pytest · Docker · Render (Oregon)
 
 ```text
 backend/                     API, workflow, AI integrations and tests
@@ -174,7 +196,7 @@ cd ..\..\frontend
 npm run build
 ```
 
-Recorded baseline: 51 integrated backend tests passed; SQLite schema checks passed; the independent reference suite recorded 82 passes and one skip in the original build environment. Frontend production build, latest Windows reference rerun, and live AI evaluation require recorded results. An earlier Windows run exposed an HTTP-client mismatch; backend dependencies are pinned to the compatible FastAPI/Starlette/HTTPX combination. See the [43 manual acceptance scenarios](docs/COMPLETE_WINDOWS_TEST_MATRIX.md).
+Recorded baseline: 51 integrated backend tests passed; SQLite schema checks passed; the independent reference suite recorded 82 passes and one skip in the original build environment. A subsequent Windows integrated run recorded 51 passes and a successful frontend production build. Local Gemini text generation and Live audio generation passed; hosted Gemini Live interaction was demonstrated with a browser-observed connection time of 1,664 ms (one observation, not a benchmark). Hosted specialist execution and latest Windows reference rerun require separate evidence. An earlier Windows run exposed an HTTP-client mismatch; backend dependencies are pinned to the compatible FastAPI/Starlette/HTTPX combination. See the [43 manual acceptance scenarios](docs/COMPLETE_WINDOWS_TEST_MATRIX.md).
 
 ## Google Gemini configuration
 
@@ -185,6 +207,8 @@ Install the optional Google SDK from the backend directory:
 if not exist .env copy .env.example .env
 notepad .env
 ```
+
+The hosted application uses the Gemini Developer API (Google AI Studio), with `gemini-3.1-flash-lite` for reasoning and `gemini-3.8-live` for voice. Credentials are configured server-side. This is not a claim of deployed Gemini Enterprise Agent Platform or ADK orchestration.
 
 Use the [Google AI configuration guide](docs/GOOGLE_CLOUD_CREDITS.md) to select the provider, authenticate, select currently supported model IDs and check billing. Do not run billable requests without authorization. The text connectivity command is ` .venv\Scripts\python.exe scripts\verify_gemini.py `; Live audio and specialist evaluation are separate checks. No credentials belong in source control.
 
